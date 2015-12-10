@@ -1,7 +1,7 @@
 One of my pet peeves has been the vagueness of reporting
-a line number as a position in a program. Go's Pos type https://golang.org/pkg/go/token/#Pos type that is used in Go's AST is more informed in that it can compactly encode the line number, file name, column number and byte offset all very compactly as a pointer. I think even better though would be extend this to an interval or a pointer to a tuple of Pos'es.  What makes this work or makes it sparse is the fact that the number of "interesting locations" in a program, whether it be a single point or a pair of points is sparse compared to the number of bytes of a program.
+a line number as a position in a program. Go's [Pos type](https://golang.org/pkg/go/token/#Pos type) that is used in Go's AST is more informed in that it can compactly encode the line number, file name, column number and byte offset all very compactly as a pointer. I think even better though would be extend this to an interval or a pointer to a tuple of Pos'es.  What makes this work or makes it sparse is the fact that the number of "interesting locations" in a program, whether it be a single point or a pair of points is sparse compared to the number of bytes of a program.
 
-I used this idea in the debugger I did for go. It would be cool if Go used its Pos idea more prevasively.
+I used this idea in the [debugger I did for Go](https://github.com/rocky/ssa-interp). It would be cool if Go used its Pos idea more pervasively.
 
 But now here's another totally different idea.  In any language you can always get something like a program counter. In CPython it is an instruction offset in its own virtual machine. There old code that will take the bytecode and turn it back into Python. The code itself is written in a pretty cool way as it is all pattern-match driven using a parsing method
 
@@ -10,9 +10,9 @@ Suppose my CPython byte code is:
      LOAD_CONST 0
      STORE_NAME a
 
-These are instructions happen to match pattern attributes (pattr) patterns, the first has pattr has a value "0", the second has value "a". There is a another pattern called
-"assign" that matches "pattr = pattr".  (There may be an additional restriction that the first pattr has to be a "LOAD_xxx" while the second a "STORE_xxx".) From that we get
-"a = 0" which is an "assign".  And then there's a grammer for Python that has the usual Python grammar derivations:
+These are instructions happen to match pattern attributes (_pattr_) patterns, the first has pattr has a value "0", the second has value "a". There is a another pattern called
+"assign" that matches `{pattr} = {pattr}`.  (There may be an additional restriction that the first pattr has to be a `LOAD_xxx` while the second a `STORE_xxx`.) From that we get
+"a = 0" which is an "assign".  And then there's a grammar for Python that has the usual Python grammar derivations:
 
         stmts ::= stmts stmt
         stmt ::= assign |  ...
@@ -20,10 +20,9 @@ These are instructions happen to match pattern attributes (pattr) patterns, the 
 But one thing to notice is that if the actually code generation in Python changes, the top-level grammar doesn't. So we don't change those grammar rules.
 And vice versa. If new grammar is added to Python, at some level it probably uses the same kinds of code generation for assignment statements so we don't have to change those patterns either.
 
-I'm waving my hands a lot and simplifying a lot here. For the more of the exact details of the grammar see: https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/parser.py#L155-L690
-And for the bytecode deparsing: https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/walker.py#L93-L309
+I'm waving my hands a lot and simplifying a lot See [here](https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/parser.py#L155-L690) for more of the gory details, and [here](https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/walker.py#L93-L309)for the more of the details of bytecode deparsing. I omitted for example how operator precedence gets added.
 
-For example how operator precidence gets added. But one eery thing about this cool code is that people, myself included, as amazed at how exactly the program can be reconstructed. That is probably because Python code generation isn't very sophisticated and doesn't do a lot of optimization: it always handles a single Python construct in a single way.
+But one eery thing about this cool code is that people, myself included, as amazed at how exactly the program can be reconstructed. That is probably because Python code generation isn't very sophisticated and doesn't do a lot of optimization: it always handles a single Python construct in a single way.
 
 But now back to my use. The existing uncompyle2 code just reads bytecodes and produces a string. For my purpose, I need for any program offset a *fragment* of Python code around that.
 So I need to the intermediate results.
