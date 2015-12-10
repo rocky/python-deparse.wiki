@@ -25,8 +25,8 @@ I'm waving my hands a lot and simplifying a lot See [here](https://github.com/My
 
 But one eery thing about this cool code is that people, myself included, as amazed at how exactly the program can be reconstructed. That is probably because Python code generation isn't very sophisticated and doesn't do a lot of optimization: it always handles a single Python construct in a single way.
 
-But now back to my use. The existing uncompyle2 code just reads bytecodes and produces a string. For my purpose, I need for any program offset a *fragment* of Python code around that.
-So I need to the intermediate results.
+But now back to my use. The existing uncompyle2 code just reads bytecodes and produces a string. For my purpose, for an offset I need a *fragment* of Python code around that.
+So I need to the keep the intermediate results, or at least from the instruction back up to the root of the parsed tree.
 
 In sum if my code is:
 
