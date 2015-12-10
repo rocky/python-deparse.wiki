@@ -17,7 +17,7 @@ These instructions match pattern attributes (_pattr_). The first has pattr value
         stmts ::= stmts stmt
         stmt ::= assign |  ...
 
-But one thing to notice is that if the code generation in later Python releases changes, the top-level grammar generally doesn't. So we don't need to change those grammar rules.
+But one thing to notice is that if the code generation in later Python releases changes, the top-level grammar generally doesn't. So we don't need to change those grammar rules above describing the kinds of Python statements.
 
 And vice versa. If new grammar is added to Python, as it probably uses the same kinds of code generation at lower levels for assignment statements so we don't have to change those patterns either.
 
