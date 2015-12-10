@@ -3,7 +3,7 @@ a line number as a position in a program. Go's [Pos type](https://golang.org/pkg
 
 I used this idea in the [debugger I did for Go](https://github.com/rocky/ssa-interp). It would be cool if Go used its Pos idea more pervasively.
 
-But now here's another totally different idea.  In any language you can always get something like a program counter. In CPython it is an instruction offset in its own virtual machine. There old code that will take the bytecode and turn it back into Python. The code itself is written in a pretty cool way as it is all pattern-match driven, using a parsing grammar.
+But now here's another totally different idea.  In any language you can always get something like a program counter. In CPython it is a virtual-machine instruction offset. The packages [uncompyle](https://pypi.python.org/pypi/uncompyle) or [uncompyle2](https://pypi.python.org/pypi/uncompyle2), go back over a decade. They take bytecode and turn it back into Python. The code itself is written in a pretty cool way as it is all pattern-match driven, using a parsing grammar written by John Aycock.
 
 Suppose my CPython byte code is:
 
@@ -17,10 +17,11 @@ These are instructions happen to match pattern attributes (_pattr_) patterns, th
         stmts ::= stmts stmt
         stmt ::= assign |  ...
 
-But one thing to notice is that if the actually code generation in Python changes, the top-level grammar doesn't. So we don't change those grammar rules.
-And vice versa. If new grammar is added to Python, at some level it probably uses the same kinds of code generation for assignment statements so we don't have to change those patterns either.
+But one thing to notice is that if the code generation in later Python releases changes, the top-level grammar generally doesn't. So we don't need to change those grammar rules.
 
-I'm waving my hands a lot and simplifying a lot See [here](https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/parser.py#L155-L690) for more of the gory details, and [here](https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/walker.py#L93-L309)for the more of the details of bytecode deparsing. I omitted for example how operator precedence gets added.
+And vice versa. If new grammar is added to Python, at it probably uses the same kinds of code generation at lower levels for assignment statements so we don't have to change those patterns either.
+
+I'm waving my hands a lot and simplifying a lot See [here](https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/parser.py#L155-L690) for more of the gory details, and [here](https://github.com/Mysterie/uncompyle2/blob/master/uncompyle2/walker.py#L93-L309) for the more of the details of bytecode deparsing. I omitted for example how operator precedence gets added.
 
 But one eery thing about this cool code is that people, myself included, as amazed at how exactly the program can be reconstructed. That is probably because Python code generation isn't very sophisticated and doesn't do a lot of optimization: it always handles a single Python construct in a single way.
 
@@ -50,4 +51,4 @@ The reason I give the "opcode" or "parsed type" is that I realized that
 can be ambiguous. Am I in the middle of the call as above. Or am I about to use that value in the binary_expr.
 The opcode/parsed type makes it clear.
 
-But I should say this has been an incredible amount.
+But I should say this has been an incredible amount of work to pull off. And there are still lots of bugs. A cool thing about the bugs though is that it isn't a binary thing for usefulness. The program does what's needed in most circumstances even though there are certain patterns or programs that we can't handle yet. 
